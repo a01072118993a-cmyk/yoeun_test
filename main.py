@@ -1,5 +1,6 @@
 
 import streamlit as st
+import textwrap
 
 # ==========================================
 # 1. 페이지 설정
@@ -14,7 +15,18 @@ st.set_page_config(
 
 
 # ==========================================
-# 2. 페이지 디자인
+# 2. HTML 출력 함수
+# ==========================================
+
+def render_html(html):
+    st.markdown(
+        textwrap.dedent(html).strip(),
+        unsafe_allow_html=True
+    )
+
+
+# ==========================================
+# 3. 페이지 디자인
 # ==========================================
 
 st.markdown("""
@@ -116,7 +128,7 @@ st.markdown("""
 
 
 # ==========================================
-# 3. MBTI별 추천 데이터
+# 4. MBTI별 추천 데이터
 # ==========================================
 
 MBTI_DATA = {
@@ -220,7 +232,7 @@ MBTI_DATA = {
 
 
 # ==========================================
-# 4. 포켓몬 이미지 데이터
+# 5. 포켓몬 이미지 데이터
 # ==========================================
 
 POKEMON_IMAGES = {
@@ -245,24 +257,20 @@ POKEMON_IMAGES = {
 
 
 # ==========================================
-# 5. 웹앱 메인 화면
+# 6. 메인 화면
 # ==========================================
 
-st.markdown(
-    '<div class="main-title">✨ MY MBTI WORLD ✨</div>',
-    unsafe_allow_html=True
-)
+render_html("""
+<div class="main-title">
+    ✨ MY MBTI WORLD ✨
+</div>
 
-st.markdown(
-    '<div class="sub-title">'
-    '나의 성격으로 발견하는 직업과 포켓몬의 세계'
-    '</div>',
-    unsafe_allow_html=True
-)
+<div class="sub-title">
+    나의 성격으로 발견하는 직업과 포켓몬의 세계
+</div>
+""")
 
 st.divider()
-
-# 안내 문구
 
 st.markdown("### 🔍 나의 MBTI를 선택해 보세요!")
 
@@ -285,7 +293,10 @@ selected_mbti = st.selectbox(
 
 st.write("")
 
-# 결과 확인 버튼
+
+# ==========================================
+# 7. 결과 확인
+# ==========================================
 
 if st.button("✨ 나의 결과 확인하기"):
 
@@ -298,10 +309,9 @@ if st.button("✨ 나의 결과 확인하기"):
         result = MBTI_DATA[selected_mbti]
 
         pokemon_name = result["pokemon"]
-
         pokemon_id = POKEMON_IMAGES[pokemon_name]
 
-        # 포켓몬 공식 일러스트 이미지 주소
+        # 포켓몬 이미지 주소
 
         pokemon_image_url = (
             "https://raw.githubusercontent.com/"
@@ -315,7 +325,7 @@ if st.button("✨ 나의 결과 확인하기"):
         st.divider()
 
         # ==================================
-        # 6. MBTI 결과
+        # 8. MBTI 결과
         # ==================================
 
         st.markdown(
@@ -327,15 +337,14 @@ if st.button("✨ 나의 결과 확인하기"):
         )
 
         # ==================================
-        # 7. 추천 직업 3가지
+        # 9. 추천 직업 TOP 3
         # ==================================
 
-        st.markdown(
-            '<div class="section-title">'
-            '💼 당신에게 어울리는 추천 직업 TOP 3'
-            '</div>',
-            unsafe_allow_html=True
-        )
+        render_html("""
+        <div class="section-title">
+            💼 당신에게 어울리는 추천 직업 TOP 3
+        </div>
+        """)
 
         job_columns = st.columns(3)
 
@@ -343,35 +352,33 @@ if st.button("✨ 나의 결과 확인하기"):
 
             with job_columns[i]:
 
-                st.markdown(
-                    f"""
-                    <div class="job-card">
-                        <div class="job-number">
-                            JOB {i + 1}
-                        </div>
-
-                        <div class="job-name">
-                            {job}
-                        </div>
-
-                        <p style="color:#999999; font-size:13px;">
-                            새로운 가능성을 탐색해 보세요!
-                        </p>
+                job_html = f"""
+                <div class="job-card">
+                    <div class="job-number">
+                        JOB {i + 1}
                     </div>
-                    """,
-                    unsafe_allow_html=True
-                )
+
+                    <div class="job-name">
+                        {job}
+                    </div>
+
+                    <p style="color:#999999; font-size:13px;">
+                        새로운 가능성을 탐색해 보세요!
+                    </p>
+                </div>
+                """
+
+                render_html(job_html)
 
         # ==================================
-        # 8. 닮은 포켓몬 및 이미지
+        # 10. 닮은 포켓몬 및 이미지
         # ==================================
 
-        st.markdown(
-            '<div class="section-title">'
-            '⚡ 당신과 닮은 포켓몬은?'
-            '</div>',
-            unsafe_allow_html=True
-        )
+        render_html("""
+        <div class="section-title">
+            ⚡ 당신과 닮은 포켓몬은?
+        </div>
+        """)
 
         image_col, text_col = st.columns([1, 1.5])
 
@@ -394,33 +401,32 @@ if st.button("✨ 나의 결과 확인하기"):
 
         with text_col:
 
-            st.markdown(
-                f"""
-                <div class="pokemon-card">
+            pokemon_html = f"""
+            <div class="pokemon-card">
 
-                    <div class="pokemon-name">
-                        🌟 {pokemon_name}
-                    </div>
-
-                    <br>
-
-                    <div class="pokemon-description">
-                        {result["reason"]}
-                    </div>
-
-                    <br>
-
-                    <p style="color:#8999D5; font-size:14px;">
-                        나와 닮은 성격적 특징을 가진 포켓몬이에요!
-                    </p>
-
+                <div class="pokemon-name">
+                    🌟 {pokemon_name}
                 </div>
-                """,
-                unsafe_allow_html=True
-            )
+
+                <br>
+
+                <div class="pokemon-description">
+                    {result["reason"]}
+                </div>
+
+                <br>
+
+                <p style="color:#8999D5; font-size:14px;">
+                    나와 닮은 성격적 특징을 가진 포켓몬이에요!
+                </p>
+
+            </div>
+            """
+
+            render_html(pokemon_html)
 
         # ==================================
-        # 9. 마무리 안내
+        # 11. 마무리 안내
         # ==================================
 
         st.write("")
@@ -436,21 +442,18 @@ if st.button("✨ 나의 결과 확인하기"):
 
 
 # ==========================================
-# 10. 하단 문구
+# 12. 하단 문구
 # ==========================================
 
 st.divider()
 
-st.markdown(
-    """
-    <div style="
-        text-align:center;
-        color:#999999;
-        font-size:13px;
-        padding:15px;
-    ">
-        MY MBTI WORLD · Discover Your Possibilities ✨
-    </div>
-    """,
-    unsafe_allow_html=True
-)
+render_html("""
+<div style="
+    text-align:center;
+    color:#999999;
+    font-size:13px;
+    padding:15px;
+">
+    MY MBTI WORLD · Discover Your Possibilities ✨
+</div>
+""")
